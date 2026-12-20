@@ -69,6 +69,10 @@
 .cz-btn:disabled{opacity:.6;cursor:wait}
 .cz-msg{min-height:22px;margin-top:10px;font-size:14px;font-weight:500;color:#db0000;text-align:center}
 .cz-msg.ok{color:#15803d}
+      .cz-ph{display:flex;align-items:flex-end;border-bottom:1px solid #9e9e9e;margin:0 0 5px}
+.cz-ph:focus-within{border-bottom-color:#a8788e;box-shadow:0 1px 0 0 #a8788e}
+.cz-pre{font:400 16px Roboto,Arial,sans-serif;color:#a8788e;height:2.5rem;line-height:2.5rem;padding-right:6px}
+.cz-in .cz-ph input,.cz-in .cz-ph input:focus{flex:1;margin:0;border:0;box-shadow:none}
 </style>
  <!-- Meta Pixel Code -->
 <script>
@@ -189,11 +193,11 @@ src="https://www.facebook.com/tr?id=2140926060117007&ev=PageView&noscript=1"
                   </div>
                   <div class="orderForm">
                     <form class="cz-lead" novalidate>
-        <div class="cz-in"><input name="name" type="text" autocomplete="name" placeholder="Enter your name" aria-label="Your name" required></div>
-        <div class="cz-in"><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Enter your phone number" aria-label="Mobile number" required></div>
-        <button class="cz-btn" type="submit">Order</button>
-        <p class="cz-msg" role="status" aria-live="polite"></p>
-      </form>
+  <div class="cz-in"><input name="name" type="text" autocomplete="name" placeholder="Enter your name" aria-label="Your name" required></div>
+  <div class="cz-in"><div class="cz-ph"><span class="cz-pre">+27</span><input name="phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="Enter your phone number" aria-label="Mobile number" required></div></div>
+  <button class="cz-btn" type="submit">Order</button>
+  <p class="cz-msg" role="status" aria-live="polite"></p>
+</form>
                   </div>
                 </div>
               </div>
