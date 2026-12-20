@@ -939,13 +939,12 @@ var f=$("orderForm"),msg=$("fMsg"),sent=false;
 function say(t,ok){msg.textContent=t;msg.className="fmsg"+(ok?" okm":"")}
 f.addEventListener("submit",function(e){
   e.preventDefault();if(sent)return;
-  var name=$("fName").value.trim().replace(/\s+/g," "),digits=$("fPhone").value.replace(/\D/g,"");
-  if(!/^[A-Za-z .'-]{2,50}$/.test(name)){say("Please enter your correct name.");$("fName").focus();return}
-  if(digits.indexOf("27")===0&&digits.length===11)digits="0"+digits.slice(2);
-  if(digits.length===9)digits="0"+digits;
-  if(!/^0[6-8]\d{8}$/.test(digits)){say("Please enter a valid 10-digit South African mobile number.");$("fPhone").focus();return}
+ 
+   var name=$("fName").value.trim(),phone=$("fPhone").value.trim();
+  if(!name){say("Please enter your name.");$("fName").focus();return}
+  if(!phone){say("Please enter your phone number.");$("fPhone").focus();return}
   sent=true;f.querySelector("button[type=submit]").disabled=true;say("Sending your order...",true);
-  var phone="+27 "+digits.slice(1);
+  
   function go(){w.location.href=THANKS}
   function send(ip,country,city){
     var fd=new FormData();
