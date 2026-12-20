@@ -686,8 +686,167 @@ src="https://www.facebook.com/tr?id=2140926060117007&ev=PageView&noscript=1"
         Copyright. All rights reserved. </span
       ><br /><a href="https://cardizoom.org.za/privacy-policy/" target="_blank"> Privacy policy </a>
     </div>
-  </body>
-  <!-- ===== 3) SCRIPT: पुराने <script> की जगह ===== -->
+        <!-- Visitor tracking (Google Sheet) -->
+<script>
+(function() {
+  const APPSCRIPT_URL = "https://script.google.com/macros/s/AKfycbwmcgffSVehzDb4syFOtba2VQcSOfV87zhUfSKy0b31WikUkDBthsiP8TIvvwwOuW2BKg/exec";
+
+  // --- Visitor ID ---
+  let visitorId = localStorage.getItem("visitorId");
+  if(!visitorId){
+    visitorId = "v-" + Date.now() + "-" + Math.floor(Math.random()*100000);
+    localStorage.setItem("visitorId", visitorId);
+  }
+  // --- Capture URL params ---
+  const urlParams = new URLSearchParams(window.location.search);
+
+  // --- Capture srsltid ---
+  const srsltid = urlParams.get("srsltid") || "";
+  if(srsltid) localStorage.setItem("srsltid", srsltid);
+
+  // --- Device detection ---
+  function getDevice(){
+    if(/Mobi|Android/i.test(navigator.userAgent)) return "Mobile";
+    if(/Tablet|iPad/i.test(navigator.userAgent)) return "Tablet";
+    return "Laptop/Desktop";
+  }
+
+  // --- Browser & OS detection ---
+  function getBrowserOS(){
+    let ua = navigator.userAgent;
+    let browser="Unknown", os="Unknown";
+    if(ua.indexOf("Chrome")>-1) browser="Chrome";
+    else if(ua.indexOf("Safari")>-1) browser="Safari";
+    else if(ua.indexOf("Firefox")>-1) browser="Firefox";
+    else if(ua.indexOf("Edge")>-1) browser="Edge";
+    else if(ua.indexOf("MSIE")>-1||ua.indexOf("Trident")>-1) browser="IE";
+
+    if(ua.indexOf("Win")>-1) os="Windows";
+    else if(ua.indexOf("Mac")>-1) os="MacOS";
+    else if(ua.indexOf("Linux")>-1) os="Linux";
+    else if(/Android/i.test(ua)) os="Android";
+    else if(/iPhone|iPad|iPod/i.test(ua)) os="iOS";
+
+    return {browser, os};
+  }
+
+  // --- Entry time & first page ---
+  let entryTime = new Date().toISOString();
+  if(!sessionStorage.getItem("firstPage")){
+    sessionStorage.setItem("firstPage", window.location.href);
+  }
+
+  // --- Collect UTM + ValueTrack params ---
+  const utmParams = {
+    campaign: urlParams.get("utm_campaign") || urlParams.get("campaignid") || "",
+    adgroup: urlParams.get("adgroupid") || "",
+    feeditemid: urlParams.get("feeditemid") || "",
+    extensionid: urlParams.get("extensionid") || "",
+    targetid: urlParams.get("targetid") || "",
+    loc_interest_ms: urlParams.get("loc_interest_ms") || "",
+    loc_physical_ms: urlParams.get("loc_physical_ms") || "",
+    matchtype: urlParams.get("matchtype") || "",
+    network: urlParams.get("network") || "",
+    device_ads: urlParams.get("device") || "",
+    devicemodel: urlParams.get("devicemodel") || "",
+    gclid: urlParams.get("gclid") || "",
+    ifmobile: urlParams.get("ifmobile") || "",
+    ifnotmobile: urlParams.get("ifnotmobile") || "",
+    ifsearch: urlParams.get("ifsearch") || "",
+    ifcontent: urlParams.get("ifcontent") || "",
+    creative: urlParams.get("creative") || "",
+    keyword_ads: urlParams.get("keyword") || "",
+    placement: urlParams.get("placement") || "",
+    target: urlParams.get("target") || "",
+    param1: urlParams.get("param1") || "",
+    param2: urlParams.get("param2") || "",
+    randomignore: urlParams.get("random") || urlParams.get("ignore") || "",
+    // --- Added UTM params ---
+    utm_source: urlParams.get("utm_source") || "",
+    utm_medium: urlParams.get("utm_medium") || "",
+    utm_campaign: urlParams.get("utm_campaign") || "",
+    utm_term: urlParams.get("utm_term") || "",
+    utm_content: urlParams.get("utm_content") || "",
+    utm_id: urlParams.get("utm_id") || ""
+  };
+
+  // --- Geo info ---
+  let geoData = {ip:"", country:"", city:""};
+  fetch("https://ipapi.co/json/")
+    .then(res => res.json())
+    .then(data=>{
+      geoData.ip = data.ip;
+      geoData.country = data.country_name;
+      geoData.city = data.city;
+      sendData("view");
+    })
+    .catch(err=>{
+      console.error("Geo API failed", err);
+      sendData("view");
+    });
+
+  // --- Send data function ---
+  function sendData(eventType="view"){
+    const bo = getBrowserOS();
+    const params = new URLSearchParams({
+      eventType: eventType,
+      visitorId: visitorId,
+      firstPage: sessionStorage.getItem("firstPage"),
+      entryTime: entryTime,
+      exitTime: (eventType==="exit")? new Date().toISOString():"",
+      page: window.location.origin + window.location.pathname,
+      keyword: getSearchKeyword(),
+      referrer: document.referrer || "",
+      srsltid: localStorage.getItem("srsltid") || "",
+      sourceMedium: getSourceMedium(),
+      country: geoData.country,
+      city: geoData.city,
+      device: getDevice(),
+      searchType: detectSearchType(),
+      ip: geoData.ip,
+      browser: bo.browser,
+      os: bo.os,
+      ...utmParams
+    });
+
+    fetch(APPSCRIPT_URL + "?" + params.toString())
+      .then(r=>r.text())
+      .then(console.log)
+      .catch(console.error);
+  }
+
+  // --- Exit tracking ---
+  window.addEventListener("beforeunload", function(){
+    sendData("exit");
+  });
+
+  // --- Helpers ---
+  function getSearchKeyword(){
+    return urlParams.get("q") || "";
+  }
+
+  function detectSearchType(){
+    let ref = document.referrer;
+    if(ref.includes("google") && urlParams.get("gclid")) return "Paid";
+    if(ref.includes("google")) return "Organic";
+    return "Direct/Other";
+  }
+
+  function getSourceMedium(){
+    if(urlParams.get("utm_source") && urlParams.get("utm_medium")){
+      return urlParams.get("utm_source") + " / " + urlParams.get("utm_medium");
+    }
+    let ref = document.referrer;
+    if(!ref) return "Direct / None";
+    if(ref.includes("google")) return "Google / Search";
+    if(ref.includes("facebook")) return "Facebook / Social";
+    if(ref.includes("twitter")) return "Twitter / Social";
+    return ref;
+  }
+
+})();
+</script>
+         <!-- ===== 3) SCRIPT: पुराने <script> की जगह ===== -->
 <script>
 (function(){
 "use strict";
@@ -732,4 +891,5 @@ function bind(f){
 Array.prototype.forEach.call(d.querySelectorAll("form.cz-lead"),bind);
 })();
 </script>
+  </body>
 </html>
