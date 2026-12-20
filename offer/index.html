@@ -192,7 +192,8 @@ src="https://www.facebook.com/tr?id=2140926060117007&ev=PageView&noscript=1"
                     </div>
                   </div>
                   <div class="orderForm">
-                    <form class="cz-lead" novalidate>
+                    <!-- ===== 2) FORM: पुराने <form class="cz-lead"> ... </form> की जगह ===== -->
+<form class="cz-lead" novalidate>
   <div class="cz-in"><input name="name" type="text" autocomplete="name" placeholder="Enter your name" aria-label="Your name" required></div>
   <div class="cz-in"><div class="cz-ph"><span class="cz-pre">+27</span><input name="phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="Enter your phone number" aria-label="Mobile number" required></div></div>
   <button class="cz-btn" type="submit">Order</button>
@@ -435,12 +436,13 @@ src="https://www.facebook.com/tr?id=2140926060117007&ev=PageView&noscript=1"
                   <div class="customForm-title">
                     The amount of goods is limited:
                   </div>
-                  <form class="cz-lead" novalidate>
-        <div class="cz-in"><input name="name" type="text" autocomplete="name" placeholder="Enter your name" aria-label="Your name" required></div>
-        <div class="cz-in"><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Enter your phone number" aria-label="Mobile number" required></div>
-        <button class="cz-btn" type="submit">Order</button>
-        <p class="cz-msg" role="status" aria-live="polite"></p>
-      </form>
+                  <!-- ===== 2) FORM: पुराने <form class="cz-lead"> ... </form> की जगह ===== -->
+<form class="cz-lead" novalidate>
+  <div class="cz-in"><input name="name" type="text" autocomplete="name" placeholder="Enter your name" aria-label="Your name" required></div>
+  <div class="cz-in"><div class="cz-ph"><span class="cz-pre">+27</span><input name="phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="Enter your phone number" aria-label="Mobile number" required></div></div>
+  <button class="cz-btn" type="submit">Order</button>
+  <p class="cz-msg" role="status" aria-live="polite"></p>
+</form>
                 </div>
               </div>
             </div>
@@ -657,12 +659,13 @@ src="https://www.facebook.com/tr?id=2140926060117007&ev=PageView&noscript=1"
                   <div class="customForm-title">
                     Enter your data in the form below:
                   </div>
-                  <form class="cz-lead" novalidate>
-        <div class="cz-in"><input name="name" type="text" autocomplete="name" placeholder="Enter your name" aria-label="Your name" required></div>
-        <div class="cz-in"><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Enter your phone number" aria-label="Mobile number" required></div>
-        <button class="cz-btn" type="submit">Order</button>
-        <p class="cz-msg" role="status" aria-live="polite"></p>
-      </form>
+                 <!-- ===== 2) FORM: पुराने <form class="cz-lead"> ... </form> की जगह ===== -->
+<form class="cz-lead" novalidate>
+  <div class="cz-in"><input name="name" type="text" autocomplete="name" placeholder="Enter your name" aria-label="Your name" required></div>
+  <div class="cz-in"><div class="cz-ph"><span class="cz-pre">+27</span><input name="phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="Enter your phone number" aria-label="Mobile number" required></div></div>
+  <button class="cz-btn" type="submit">Order</button>
+  <p class="cz-msg" role="status" aria-live="polite"></p>
+</form>
                 </div>
               </div>
             </div>
@@ -684,7 +687,8 @@ src="https://www.facebook.com/tr?id=2140926060117007&ev=PageView&noscript=1"
       ><br /><a href="https://cardizoom.org.za/privacy-policy/" target="_blank"> Privacy policy </a>
     </div>
   </body>
-  <script>
+  <!-- ===== 3) SCRIPT: पुराने <script> की जगह ===== -->
+<script>
 (function(){
 "use strict";
 var LEAD_URL="https://script.google.com/macros/s/AKfycbz9tSGMpyLUDbnRtAAb_HhFURxAkl1OqKPap_2-7ogeXt-wA1Xm9j0WooWK9F8n6O5N/exec";
@@ -703,13 +707,10 @@ function bind(f){
   f.addEventListener("submit",function(e){
     e.preventDefault();if(sent)return;
     var nameEl=f.querySelector("[name=name]"),phoneEl=f.querySelector("[name=phone]");
-    var name=nameEl.value.trim().replace(/\s+/g," "),digits=phoneEl.value.replace(/\D/g,"");
-    if(!/^[A-Za-z .'-]{2,50}$/.test(name)){say("Please enter your correct name.");nameEl.focus();return}
-    if(digits.indexOf("27")===0&&digits.length===11)digits="0"+digits.slice(2);
-    if(digits.length===9)digits="0"+digits;
-    if(!/^0[6-8]\d{8}$/.test(digits)){say("Please enter a valid 10-digit South African mobile number.");phoneEl.focus();return}
+    var name=nameEl.value.trim(),phone=phoneEl.value.trim();
+    if(!name){say("Please enter your name.");nameEl.focus();return}
+    if(!phone){say("Please enter your phone number.");phoneEl.focus();return}
     sent=true;btn.disabled=true;say("Sending your order...",true);
-    var phone="+27 "+digits.slice(1);
     function go(){w.location.href=THANKS}
     function send(ip,country,city){
       var fd=new FormData();
